@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>소셜 로그인 + 회원가입 폼</title>
+<meta name="description" content="Button, Field, SocialButton, Tabs 컴포넌트로 만든 소셜 로그인 및 회원가입 폼 데모">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- 디자인 토큰 ---------- */
+:root{
+  --bg:#e8eee4; --surface:#ffffff; --ink:#16241d; --muted:#5b6a61; --line:#cbd5c8;
+  --accent:#1f5c4a; --accent-hover:#174a3b; --accent-ink:#ffffff;
+  --danger:#b3261e; --ok:#1f7a4d;
+  --r-s:8px; --r-m:12px; --r-l:22px;
+  --font:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  min-height:100vh; background:var(--bg); color:var(--ink); font-family:var(--font);
+  line-height:1.6; display:grid; place-items:center; padding:32px 16px;
+}
+main{width:100%; max-width:440px}
+h1{font-size:1.6rem; line-height:1.3; margin:0 0 6px; letter-spacing:-.02em}
+.lead{margin:0 0 24px; color:var(--muted); font-size:.95rem}
+.card{background:var(--surface); border-radius:var(--r-l); padding:28px; box-shadow:0 1px 0 var(--line), 0 18px 40px -24px rgba(22,36,29,.35)}
+
+/* ---------- Tabs ---------- */
+.tabs{position:relative; display:grid; grid-template-columns:1fr 1fr; background:var(--bg); border-radius:var(--r-m); padding:4px; margin-bottom:22px}
+.tabs::before{
+  content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc(50% - 4px);
+  background:var(--surface); border-radius:9px; box-shadow:0 1px 3px rgba(22,36,29,.18);
+  transition:transform .25s ease;
+}
+.tabs[data-active="signup"]::before{transform:translateX(100%)}
+.tab{position:relative; border:0; background:none; padding:10px 0; font:inherit; font-weight:500; color:var(--muted); cursor:pointer; border-radius:9px}
+.tab[aria-selected="true"]{color:var(--ink); font-weight:700}
+
+/* ---------- Button / SocialButton ---------- */
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:10px; width:100%; min-height:46px;
+  border-radius:var(--r-m); border:1px solid transparent; font:inherit; font-weight:700; cursor:pointer;
+  transition:background .15s, border-color .15s;
+}
+.btn-primary{background:var(--accent); color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-ghost{background:var(--surface); color:var(--ink); border-color:var(--line)}
+.btn-ghost:hover{background:var(--bg)}
+.social{display:grid; gap:10px}
+.social .btn{font-weight:500}
+.s-google{background:#fff; border-color:var(--line); color:#1f1f1f}
+.s-kakao{background:#fee500; color:#191919}
+.s-naver{background:#03c75a; color:#fff}
+.btn svg{width:20px; height:20px; flex:none}
+.btn:disabled{opacity:.6; cursor:not-allowed}
+
+/* ---------- Divider ---------- */
+.divider{display:flex; align-items:center; gap:12px; margin:20px 0; color:var(--muted); font-size:.85rem}
+.divider::before,.divider::after{content:""; flex:1; height:1px; background:var(--line)}
+
+/* ---------- Field / Checkbox ---------- */
+form{display:grid; gap:16px}
+.field label{display:block; font-size:.9rem; font-weight:500; margin-bottom:6px}
+.input{
+  width:100%; min-height:46px; padding:10px 14px; font:inherit; color:var(--ink);
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--r-m);
+}
+.input::placeholder{color:#93a198}
+.input-wrap{position:relative}
+.input-wrap .input{padding-right:72px}
+.peek{position:absolute; right:6px; top:50%; transform:translateY(-50%); border:0; background:none; font:inherit; font-size:.85rem; color:var(--muted); padding:8px 10px; cursor:pointer; border-radius:var(--r-s)}
+.field.bad .input{border-color:var(--danger)}
+.msg{margin:6px 0 0; min-height:0; font-size:.85rem; color:var(--danger)}
+.msg:empty{display:none}
+.check{display:flex; gap:10px; align-items:flex-start; font-size:.92rem; cursor:pointer; margin:0 !important; font-weight:400 !important}
+.check input{width:18px; height:18px; margin-top:3px; accent-color:var(--accent)}
+.meter{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:8px}
+.meter i{height:4px; border-radius:2px; background:var(--line)}
+.meter-label{font-size:.8rem; color:var(--muted); margin:4px 0 0}
+
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.input:focus-visible{outline-offset:0; border-color:var(--accent)}
+
+/* ---------- 상태 메시지 / 완료 화면 ---------- */
+.status{margin:14px 0 0; font-size:.88rem; color:var(--muted); min-height:1.4em}
+.done{text-align:center; padding:12px 0}
+.done h2{margin:0 0 8px; font-size:1.3rem}
+.done p{margin:0 0 20px; color:var(--muted)}
+.foot{margin:18px 4px 0; font-size:.82rem; color:var(--muted)}
+@media (max-width:420px){.card{padding:22px 18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>계정으로 시작하기</h1>
+  <p class="lead">소셜 계정으로 바로 시작하거나, 이메일로 가입하세요.</p>
+  <div class="card" id="app"></div>
+  <p class="foot">Button · Field · Checkbox · SocialButton · Divider · Tabs 컴포넌트를 조합해 만든 데모입니다. 실제 서버와 연결되어 있지 않습니다.</p>
+</main>
+
+<script>
+/* ---------- 헬퍼: DOM 요소 만들기 ---------- */
+const el = (tag, props = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') n.className = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (v === true) n.setAttribute(k, '');
+    else if (v !== false && v != null) n.setAttribute(k, v);
+  }
+  for (const c of kids.flat().filter(c => c !== false && c != null)) n.append(c.nodeType ? c : document.createTextNode(c));
+  return n;
+};
+const svg = html => { const s = el('span'); s.innerHTML = html; return s.firstElementChild; };
+
+/* ---------- 컴포넌트 ---------- */
+function Button({ label, variant = 'primary', type = 'button', onclick }) {
+  return el('button', { type, class: `btn btn-${variant}`, onclick }, label);
+}
+
+const PROVIDERS = {
+  google: { name: 'Google', cls: 's-google', icon: '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>' },
+  kakao: { name: '카카오', cls: 's-kakao', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#191919" d="M12 3C6.48 3 2 6.58 2 11c0 2.86 1.87 5.37 4.68 6.79l-.96 3.5c-.08.3.26.53.52.36l4.14-2.74c.53.06 1.07.09 1.62.09 5.52 0 10-3.58 10-8s-4.48-8-10-8z"/></svg>' },
+  naver: { name: '네이버', cls: 's-naver', icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.6 12.7 10.2 7.8H7.5v8.4h2.9v-4.9l3.4 4.9h2.7V7.8h-2.9z"/></svg>' }
+};
+
+function SocialButton({ provider, verb, onclick }) {
+  const p = PROVIDERS[provider];
+  return el('button', { type: 'button', class: `btn ${p.cls}`, onclick: () => onclick(p.name) }, svg(p.icon), `${p.name}로 ${verb}`);
+}
+
+function Divider(text) { return el('div', { class: 'divider', role: 'separator' }, text); }
+
+function Field({ id, label, type = 'text', placeholder = '', autocomplete, check, oninput }) {
+  const input = el('input', { id, name: id, type, placeholder, autocomplete, class: 'input', 'aria-describedby': id + '-msg' });
+  const msg = el('p', { id: id + '-msg', class: 'msg', role: 'alert' });
+  let control = input;
+  if (type === 'password') {
+    const peek = el('button', { type: 'button', class: 'peek', 'aria-label': '비밀번호 보기' }, '보기');
+    peek.addEventListener('click', () => {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      peek.textContent = show ? '숨기기' : '보기';
+      peek.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+    });
+    control = el('div', { class: 'input-wrap' }, input, peek);
+  }
+  const root = el('div', { class: 'field' }, el('label', { for: id }, label), control, msg);
+  const validate = () => {
+    const err = check ? check(input.value) : '';
+    msg.textContent = err;
+    input.setAttribute('aria-invalid', err ? 'true' : 'false');
+    root.classList.toggle('bad', !!err);
+    return !err;
+  };
+  input.addEventListener('blur', () => { if (input.value || input.dataset.touched) validate(); });
+  input.addEventListener('input', () => {
+    input.dataset.touched = '1';
+    if (root.classList.contains('bad')) validate();
+    if (oninput) oninput(input.value);
+  });
+  return { root, input, validate };
+}
+
+function Checkbox({ id, label, check }) {
+  const input = el('input', { type: 'checkbox', id });
+  const msg = el('p', { class: 'msg', role: 'alert' });
+  const root = el('div', { class: 'field' }, el('label', { class: 'check', for: id }, input, el('span', {}, label)), msg);
+  const validate = () => { const err = check ? check(input.checked) : ''; msg.textContent = err; return !err; };
+  input.addEventListener('change', () => { if (msg.textContent) validate(); });
+  return { root, input, validate };
+}
+
+function PasswordMeter() {
+  const bars = [0, 1, 2, 3].map(() => el('i'));
+  const label = el('p', { class: 'meter-label' }, '');
+  const colors = ['#b3261e', '#c77700', '#6a9a2a', '#1f7a4d'];
+  const names = ['매우 약함', '약함', '보통', '강함'];
+  const root = el('div', {}, el('div', { class: 'meter', 'aria-hidden': 'true' }, bars), label);
+  const update = value => {
+    const score = !value ? 0 : Math.min(4, (value.length >= 8) + (/[a-z]/i.test(value) && /\d/.test(value)) + (value.length >= 12) + /[^a-z0-9]/i.test(value));
+    bars.forEach((b, i) => b.style.background = i < score ? colors[score - 1] : '');
+    label.textContent = value ? `비밀번호 강도: ${names[Math.max(score - 1, 0)]}` : '';
+  };
+  return { root, update };
+}
+
+function Tabs({ items, active, onchange }) {
+  const root = el('div', { class: 'tabs', role: 'tablist', 'data-active': active });
+  items.forEach(t => root.append(el('button', {
+    class: 'tab', role: 'tab', type: 'button', 'aria-selected': String(t.id === active), onclick: () => onchange(t.id)
+  }, t.label)));
+  return root;
+}
+
+/* ---------- 검증 규칙 ---------- */
+const rules = {
+  name: v => v.trim().length < 2 ? '이름을 2자 이상 입력해 주세요.' : '',
+  email: v => !v.trim() ? '이메일을 입력해 주세요.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : '이메일 형식이 올바르지 않아요. 예: name@example.com',
+  loginPw: v => v ? '' : '비밀번호를 입력해 주세요.',
+  newPw: v => v.length < 8 ? '비밀번호는 8자 이상이어야 해요.' : !(/[a-z]/i.test(v) && /\d/.test(v)) ? '영문과 숫자를 함께 사용해 주세요.' : ''
+};
+
+/* ---------- 화면 ---------- */
+const app = document.getElementById('app');
+let mode = 'login';
+let status = null;
+
+function socialSection(verb) {
+  status = el('p', { class: 'status', role: 'status', 'aria-live': 'polite' }, '');
+  return [
+    el('div', { class: 'social' }, ['google', 'kakao', 'naver'].map(p =>
+      SocialButton({ provider: p, verb, onclick: name => { status.textContent = `${name} ${verb}은 데모라서 실제로 연결되지는 않아요.`; } }))),
+    Divider('또는 이메일로')
+  ];
+}
+
+function LoginForm() {
+  const email = Field({ id: 'login-email', label: '이메일', type: 'email', placeholder: 'name@example.com', autocomplete: 'email', check: rules.email });
+  const pw = Field({ id: 'login-pw', label: '비밀번호', type: 'password', placeholder: '비밀번호', autocomplete: 'current-password', check: rules.loginPw });
+  const form = el('form', { novalidate: true },
+    email.root, pw.root,
+    Button({ label: '로그인', type: 'submit' }));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const ok = [email.validate(), pw.validate()].every(Boolean);
+    if (ok) showDone(`${email.input.value.trim()} 님, 다시 만나서 반가워요.`, '로그인했어요');
+  });
+  return form;
+}
+
+function SignupForm() {
+  const meter = PasswordMeter();
+  const name = Field({ id: 'su-name', label: '이름', placeholder: '홍길동', autocomplete: 'name', check: rules.name });
+  const email = Field({ id: 'su-email', label: '이메일', type: 'email', placeholder: 'name@example.com', autocomplete: 'email', check: rules.email });
+  const pw = Field({ id: 'su-pw', label: '비밀번호', type: 'password', placeholder: '영문+숫자 8자 이상', autocomplete: 'new-password', check: rules.newPw, oninput: meter.update });
+  pw.root.insertBefore(meter.root, pw.root.querySelector('.msg'));
+  const pw2 = Field({ id: 'su-pw2', label: '비밀번호 확인', type: 'password', placeholder: '비밀번호를 한 번 더 입력', autocomplete: 'new-password',
+    check: v => v !== pw.input.value ? '비밀번호가 서로 달라요.' : '' });
+  const terms = Checkbox({ id: 'su-terms', label: '이용약관과 개인정보 처리방침에 동의합니다.', check: c => c ? '' : '약관에 동의해야 가입할 수 있어요.' });
+  const form = el('form', { novalidate: true },
+    name.root, email.root, pw.root, pw2.root, terms.root,
+    Button({ label: '가입하기', type: 'submit' }));
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const ok = [name, email, pw, pw2, terms].map(f => f.validate()).every(Boolean);
+    if (ok) showDone(`${name.input.value.trim()} 님, 환영합니다.`, '가입이 완료됐어요');
+  });
+  return form;
+}
+
+function showDone(text, title) {
+  app.replaceChildren(el('div', { class: 'done', role: 'status' },
+    el('h2', {}, title), el('p', {}, text),
+    Button({ label: '처음으로 돌아가기', variant: 'ghost', onclick: () => render() })));
+}
+
+function render() {
+  const verb = mode === 'login' ? '로그인' : '시작하기';
+  app.replaceChildren(
+    Tabs({ items: [{ id: 'login', label: '로그인' }, { id: 'signup', label: '회원가입' }], active: mode, onchange: id => { mode = id; render(); } }),
+    ...socialSection(verb),
+    mode === 'login' ? LoginForm() : SignupForm(),
+    status
+  );
+}
+render();
+</script>
+</body>
+</html>
